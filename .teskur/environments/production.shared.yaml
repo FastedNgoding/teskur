@@ -1,0 +1,4 @@
+name: production
+variables:
+  BASE_URL: https://api.example.com
+  API_PREFIX: /api/v1

@@ -1,0 +1,48 @@
+id: list-orders
+name: List Orders
+collection: orders
+protocol: http
+method: GET
+url: "{{BASE_URL}}{{API_PREFIX}}/orders"
+params:
+  - key: limit
+    value: "20"
+    enabled: true
+auth:
+  type: inherit
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: duration
+    op: lt
+    expectedMs: 1000
+examples:
+  - id: orders-200
+    name: Orders List
+    status: 200
+    statusText: OK
+    body: |
+      {
+        "items": [
+          { "id": "ord_101", "total": 49.0, "status": "paid" },
+          { "id": "ord_102", "total": 129.0, "status": "shipped" }
+        ]
+      }
+  - id: orders-422
+    name: Invalid Query Parameter
+    status: 422
+    statusText: Unprocessable Entity
+    body: |
+      {
+        "error": "validation_error",
+        "field": "limit"
+      }
+meta:
+  status: ready
+  owners:
+    - "@commerce"
+  tags:
+    - orders
+  notes: Supports `teskur mock` with 200 and 422 response examples.
+order: 1

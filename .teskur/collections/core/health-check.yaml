@@ -1,0 +1,37 @@
+id: health-check
+name: Health Check
+collection: core
+protocol: http
+method: GET
+url: "{{BASE_URL}}/health"
+headers:
+  - key: Accept
+    value: application/json
+    enabled: true
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: duration
+    op: lt
+    expectedMs: 2000
+examples:
+  - id: ok-200
+    name: Healthy response
+    status: 200
+    statusText: OK
+    headers:
+      content-type: application/json
+    body: |-
+      {
+        "status": "ok",
+        "service": "teskur-demo"
+      }
+meta:
+  status: ready
+  owners:
+    - platform
+  tags:
+    - health
+  notes: Verifies service liveness and response latency.
+order: 1

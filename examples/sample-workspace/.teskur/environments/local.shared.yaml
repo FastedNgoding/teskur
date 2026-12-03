@@ -1,0 +1,4 @@
+name: local
+variables:
+  BASE_URL: http://localhost:4010
+  API_PREFIX: /v1

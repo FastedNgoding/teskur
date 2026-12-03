@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+web/dist/
+
+# Local secrets & runtime state
+.teskur/*.local.*
+.teskur/**/*.local.*
+.teskur/history/
+*.local.yaml
+*.local.yml
+*.local.json
+.env
+.env.*
+!.env.example
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# AI Assistant temp/cache folders
+.agy/
+.cursor/
+.claude/
+.gemini/
+
+# Logs & coverage
+*.log
+npm-debug.log*
+coverage/

@@ -1,0 +1,5 @@
+id: auth
+name: Authentication
+description: Login and token refresh endpoints
+auth:
+  type: none

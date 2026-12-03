@@ -1,0 +1,55 @@
+id: login
+name: Login & Extract Token
+collection: auth
+protocol: http
+method: POST
+url: "{{BASE_URL}}{{API_PREFIX}}/auth/login"
+headers:
+  - key: Content-Type
+    value: application/json
+    enabled: true
+body:
+  type: json
+  raw: |
+    {
+      "email": "developer@teskur.dev",
+      "password": "{{USER_PASSWORD}}"
+    }
+extract:
+  - var: API_TOKEN
+    from: body
+    path: $.access_token
+assertions:
+  - type: status
+    op: eq
+    expected: 200
+  - type: json
+    path: $.access_token
+    op: exists
+examples:
+  - id: login-ok
+    name: Successful Login
+    status: 200
+    statusText: OK
+    body: |
+      {
+        "access_token": "demo-jwt-token-200",
+        "expires_in": 3600
+      }
+  - id: login-invalid
+    name: Invalid Credentials
+    status: 401
+    statusText: Unauthorized
+    body: |
+      {
+        "error": "invalid_credentials"
+      }
+meta:
+  status: ready
+  owners:
+    - "@auth-team"
+  tags:
+    - auth
+    - jwt
+  notes: Automatically populates `{{API_TOKEN}}` for downstream collection requests.
+order: 1

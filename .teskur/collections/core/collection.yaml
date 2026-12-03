@@ -1,0 +1,5 @@
+id: core
+name: Core API
+description: Starter API collection
+auth:
+  type: none

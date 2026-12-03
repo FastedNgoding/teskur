@@ -1,0 +1,4 @@
+name: staging
+variables:
+  BASE_URL: https://staging-api.example.com
+  API_PREFIX: /api/v1

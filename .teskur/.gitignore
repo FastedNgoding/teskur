@@ -1,0 +1,5 @@
+# Ignore local secret overrides and local run history
+*.local.*
+environments/*.local.yaml
+environments/*.local.yml
+history/

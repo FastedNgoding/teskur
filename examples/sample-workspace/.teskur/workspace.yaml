@@ -1,0 +1,9 @@
+version: 1
+name: teskur-ecommerce-demo
+defaultEnvironment: local
+auth:
+  type: none
+on401:
+  enabled: true
+  refreshRequestId: refresh-token
+  retryOn401: true

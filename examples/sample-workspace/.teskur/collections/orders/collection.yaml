@@ -1,0 +1,10 @@
+id: orders
+name: Orders API
+description: Protected order management endpoints with inherited Bearer Auth
+auth:
+  type: bearer
+  token: "{{API_TOKEN}}"
+on401:
+  enabled: true
+  refreshRequestId: login
+  retryOn401: true
