@@ -107,7 +107,7 @@ export function createProgram(): Command {
     .description(
       'Ultra-lightweight, Git-first collaborative backend API & protocol testing tool',
     )
-    .version('0.1.0');
+    .version('0.1.1');
 
   program
     .command('init')

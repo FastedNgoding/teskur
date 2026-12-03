@@ -87,6 +87,7 @@ export function App() {
   } | null>(null);
   const [editingCollection, setEditingCollection] = useState<CollectionConfig | null>(null);
   const [shareModalOpen, setShareModalOpen] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Live WS/SSE streams
@@ -109,20 +110,25 @@ export function App() {
   }, [darkMode]);
 
   const refreshWorkspace = useCallback(async () => {
-    const data = await api.getWorkspace();
-    setWorkspace(data);
-    setActiveEnv((prev) =>
-      data.environments.some((e) => e.name === prev)
-        ? prev
-        : data.config.defaultEnvironment || data.environments[0]?.name || 'local',
-    );
-    if (data.requests.length > 0) {
-      setOpenTabs((tabs) => {
-        if (tabs.length > 0) return tabs;
-        const firstKey = reqKey(data.requests[0]);
-        setActiveTabKey(firstKey);
-        return [firstKey];
-      });
+    try {
+      setLoadError(null);
+      const data = await api.getWorkspace();
+      setWorkspace(data);
+      setActiveEnv((prev) =>
+        data.environments.some((e) => e.name === prev)
+          ? prev
+          : data.config.defaultEnvironment || data.environments[0]?.name || 'local',
+      );
+      if (data.requests.length > 0) {
+        setOpenTabs((tabs) => {
+          if (tabs.length > 0) return tabs;
+          const firstKey = reqKey(data.requests[0]);
+          setActiveTabKey(firstKey);
+          return [firstKey];
+        });
+      }
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : String(err));
     }
   }, []);
 
@@ -340,8 +346,20 @@ export function App() {
 
   if (!workspace) {
     return (
-      <div className="flex h-screen items-center justify-center bg-[var(--bg-canvas)] text-xs text-[var(--text-muted)]">
-        Loading teskur workspace...
+      <div className="flex h-screen flex-col items-center justify-center gap-3 bg-[var(--bg-canvas)] p-6 text-center">
+        {loadError ? (
+          <>
+            <div className="text-sm font-semibold text-rose-600 dark:text-rose-400">
+              Failed to load workspace
+            </div>
+            <p className="max-w-md font-mono text-xs text-[var(--text-muted)]">{loadError}</p>
+            <Button variant="primary" size="sm" onClick={() => void refreshWorkspace()}>
+              Retry
+            </Button>
+          </>
+        ) : (
+          <div className="text-xs text-[var(--text-muted)]">Loading teskur workspace...</div>
+        )}
       </div>
     );
   }

@@ -43,25 +43,44 @@ async function fileExists(targetPath: string): Promise<boolean> {
   }
 }
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 async function readYamlFile<T>(filePath: string): Promise<T | null> {
   try {
     const raw = await fs.readFile(filePath, 'utf8');
-    return YAML.parse(raw) as T;
+    // Strip null bytes in case a previous write was interrupted
+    const cleaned = raw.replace(/\0/g, '').trim();
+    if (!cleaned) return null;
+    const parsed = YAML.parse(cleaned);
+    if (!isPlainObject(parsed)) {
+      return null;
+    }
+    return parsed as T;
   } catch (err) {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
       return null;
     }
-    throw err;
+    return null;
   }
 }
 
 async function writeYamlFile(filePath: string, data: unknown): Promise<void> {
-  await fs.mkdir(path.dirname(filePath), { recursive: true });
+  const dir = path.dirname(filePath);
+  await fs.mkdir(dir, { recursive: true });
   const content = YAML.stringify(data, {
     indent: 2,
     lineWidth: 120,
   });
-  await fs.writeFile(filePath, content, 'utf8');
+  const tmpPath = path.join(dir, `.${path.basename(filePath)}.tmp-${process.pid}-${Date.now()}`);
+  try {
+    await fs.writeFile(tmpPath, content, 'utf8');
+    await fs.rename(tmpPath, filePath);
+  } catch (err) {
+    await fs.unlink(tmpPath).catch(() => {});
+    throw err;
+  }
 }
 
 export async function workspaceExists(rootDir: string): Promise<boolean> {
@@ -170,7 +189,8 @@ export async function initWorkspace(
 export async function loadWorkspace(rootDir: string): Promise<WorkspaceSnapshot> {
   const wsPath = getWorkspaceFilePath(rootDir);
   const rawConfig = await readYamlFile<unknown>(wsPath);
-  const config = WorkspaceConfigSchema.parse(rawConfig ?? {});
+  const configResult = WorkspaceConfigSchema.safeParse(rawConfig ?? {});
+  const config = configResult.success ? configResult.data : WorkspaceConfigSchema.parse({});
 
   const collections: CollectionConfig[] = [];
   const requests: RequestSpec[] = [];
@@ -184,8 +204,9 @@ export async function loadWorkspace(rootDir: string): Promise<WorkspaceSnapshot>
       const colDir = path.join(collectionsDir, colId);
       const colFile = path.join(colDir, COLLECTION_FILE);
       const rawCol = await readYamlFile<unknown>(colFile);
-      if (rawCol) {
-        collections.push(CollectionConfigSchema.parse(rawCol));
+      const parsedCol = rawCol ? CollectionConfigSchema.safeParse(rawCol) : null;
+      if (parsedCol?.success) {
+        collections.push(parsedCol.data);
       } else {
         collections.push({ id: colId, name: colId });
       }
@@ -196,13 +217,16 @@ export async function loadWorkspace(rootDir: string): Promise<WorkspaceSnapshot>
         if (file.name === COLLECTION_FILE) continue;
         if (!file.name.endsWith('.yaml') && !file.name.endsWith('.yml')) continue;
 
-        const rawReq = await readYamlFile<unknown>(path.join(colDir, file.name));
+        const reqPath = path.join(colDir, file.name);
+        const rawReq = await readYamlFile<Record<string, unknown>>(reqPath);
         if (!rawReq) continue;
-        const parsed = RequestSpecSchema.parse({
-          ...(rawReq as Record<string, unknown>),
-          collection: (rawReq as Record<string, unknown>).collection ?? colId,
+        const parsedReq = RequestSpecSchema.safeParse({
+          ...rawReq,
+          collection: rawReq.collection ?? colId,
         });
-        requests.push(parsed);
+        if (parsedReq.success) {
+          requests.push(parsedReq.data);
+        }
       }
     }
   }
@@ -234,7 +258,10 @@ export async function loadAllEnvironments(rootDir: string): Promise<LoadedEnviro
     if (!match) continue;
     const [, envName, scope] = match;
     const raw = await readYamlFile<unknown>(path.join(envDir, file.name));
-    const parsed = EnvironmentDataSchema.parse(raw ?? { name: envName, variables: {} });
+    const parsedResult = EnvironmentDataSchema.safeParse(raw ?? { name: envName, variables: {} });
+    const parsed = parsedResult.success
+      ? parsedResult.data
+      : { name: envName, variables: {} as Record<string, string> };
 
     const entry = envMap.get(envName) ?? { shared: {}, local: {} };
     if (scope === 'shared') {

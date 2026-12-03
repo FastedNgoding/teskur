@@ -408,7 +408,7 @@ export function exportEnvironmentToPostman(
     values,
     _postman_variable_scope: 'environment',
     _postman_exported_at: new Date().toISOString(),
-    _postman_exported_using: 'teskur/0.1.0',
+    _postman_exported_using: 'teskur/0.1.1',
   };
 }
 

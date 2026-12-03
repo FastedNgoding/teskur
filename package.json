@@ -1,19 +1,44 @@
 {
   "name": "teskur",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ultra-lightweight, open-source, Git-first collaborative backend API & protocol testing tool (CLI + Local Web UI) with two-way Postman v2.1 compatibility.",
-  "type": "module",
-  "license": "MIT",
-  "bin": {
-    "teskur": "./dist/cli.js"
+  "keywords": [
+    "api-testing",
+    "postman",
+    "http-client",
+    "graphql",
+    "websocket",
+    "sse",
+    "openapi",
+    "mock-server",
+    "cli",
+    "git-first"
+  ],
+  "homepage": "https://github.com/FastedNgoding/teskur#readme",
+  "bugs": {
+    "url": "https://github.com/FastedNgoding/teskur/issues"
   },
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FastedNgoding/teskur.git"
+  },
+  "license": "MIT",
+  "author": "Nazri",
+  "type": "module",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     }
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "teskur": "dist/cli.js"
+  },
+  "directories": {
+    "example": "examples",
+    "test": "tests"
   },
   "files": [
     "dist",
@@ -30,26 +55,12 @@
     "test": "vitest run",
     "test:watch": "vitest"
   },
-  "keywords": [
-    "api-testing",
-    "postman",
-    "http-client",
-    "graphql",
-    "websocket",
-    "sse",
-    "openapi",
-    "mock-server",
-    "cli",
-    "git-first"
-  ],
-  "engines": {
-    "node": ">=20.0.0"
-  },
   "dependencies": {
     "chokidar": "^4.0.3",
     "commander": "^13.1.0",
     "jsonpath-plus": "^10.3.0",
     "picocolors": "^1.1.1",
+    "teskur": "^0.0.0-stage",
     "ws": "^8.18.1",
     "yaml": "^2.7.0",
     "zod": "^3.24.2"
@@ -75,5 +86,8 @@
     "typescript": "^5.8.2",
     "vite": "^6.2.2",
     "vitest": "^3.0.9"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   }
 }

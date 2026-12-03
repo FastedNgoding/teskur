@@ -45,6 +45,19 @@ describe('Storage, Secret Guard, Mock Server, and UI Server', () => {
     expect(staging?.shared.STRIPE_API_KEY).toBeUndefined();
   });
 
+  it('recovers gracefully when YAML files contain null bytes or non-object content', async () => {
+    await initWorkspace(tmpDir, { name: 'corrupt-test' });
+    const colYamlPath = path.join(tmpDir, '.teskur', 'collections', 'core', 'collection.yaml');
+    await fs.writeFile(colYamlPath, Buffer.alloc(82, 0));
+
+    const envYamlPath = path.join(tmpDir, '.teskur', 'environments', 'local.local.yaml');
+    await fs.writeFile(envYamlPath, 'just-a-plain-string', 'utf8');
+
+    const loaded = await initWorkspace(tmpDir);
+    expect(loaded.collections.some((c) => c.id === 'core')).toBe(true);
+    expect(loaded.environments.some((e) => e.name === 'local')).toBe(true);
+  });
+
   it('serves saved 200/401/422 examples from teskur mock server', async () => {
     await initWorkspace(tmpDir);
     await saveRequest(tmpDir, {
