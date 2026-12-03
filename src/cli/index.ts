@@ -1,6 +1,8 @@
 import { spawn } from 'node:child_process';
+import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Command } from 'commander';
 import pc from 'picocolors';
 import { diffResponses, runRequest } from '../engine/index.js';
@@ -15,6 +17,7 @@ import {
 } from '../interop/index.js';
 import { startMockServer, startUiServer, type TunnelProvider } from '../server/index.js';
 import {
+  findWorkspaceRoot,
   getHistoryEntry,
   initWorkspace,
   loadWorkspace,
@@ -145,7 +148,7 @@ export function createProgram(): Command {
           timeout: string;
         },
       ) => {
-        const rootDir = process.cwd();
+        const rootDir = await findWorkspaceRoot();
         if (!(await workspaceExists(rootDir))) {
           console.error(pc.red('No .teskur/ workspace found. Run `teskur init` first.'));
           process.exitCode = 1;
@@ -236,7 +239,7 @@ export function createProgram(): Command {
         output?: string;
         includeSecrets?: boolean;
       }) => {
-        const rootDir = process.cwd();
+        const rootDir = await findWorkspaceRoot();
         const ws = await loadWorkspace(rootDir);
 
         let outputText = '';
@@ -288,7 +291,7 @@ export function createProgram(): Command {
     .option('-f, --format <format>', 'auto | postman | postman-env | openapi | curl', 'auto')
     .option('-c, --collection <id>', 'Target collection ID (for cURL imports)')
     .action(async (source: string, opts: { format: string; collection?: string }) => {
-      const rootDir = process.cwd();
+      const rootDir = await findWorkspaceRoot();
       if (!(await workspaceExists(rootDir))) {
         await initWorkspace(rootDir);
       }
@@ -362,7 +365,7 @@ export function createProgram(): Command {
     .option('-s, --status <code>', 'Default HTTP status example to serve (e.g. 200, 401, 422)')
     .action(
       async (opts: { port: string; host: string; collection?: string; status?: string }) => {
-        const rootDir = process.cwd();
+        const rootDir = await findWorkspaceRoot();
         const defaultStatus = opts.status ? Number.parseInt(opts.status, 10) : undefined;
         const mock = await startMockServer(rootDir, {
           port: Number.parseInt(opts.port, 10) || 4010,
@@ -391,7 +394,7 @@ export function createProgram(): Command {
     .argument('<leftId>', 'Left run ID')
     .argument('<rightId>', 'Right run ID')
     .action(async (leftId: string, rightId: string) => {
-      const rootDir = process.cwd();
+      const rootDir = await findWorkspaceRoot();
       const [left, right] = await Promise.all([
         getHistoryEntry(rootDir, leftId),
         getHistoryEntry(rootDir, rightId),
@@ -436,7 +439,7 @@ export function createProgram(): Command {
         shareToken?: string;
         open: boolean;
       }) => {
-        const rootDir = process.cwd();
+        const rootDir = await findWorkspaceRoot();
         const server = await startUiServer(rootDir, {
           port: Number.parseInt(opts.port, 10) || 4020,
           host: opts.host,
@@ -471,11 +474,20 @@ export function createProgram(): Command {
   return program;
 }
 
-const isEntrypoint =
-  process.argv[1] &&
-  (process.argv[1].endsWith('cli.js') || process.argv[1].endsWith(path.join('cli', 'index.ts')));
+function isCliEntrypoint(): boolean {
+  if (!process.argv[1]) return false;
+  try {
+    const currentFile = realpathSync(fileURLToPath(import.meta.url));
+    const invokedFile = realpathSync(process.argv[1]);
+    return currentFile === invokedFile;
+  } catch {
+    return (
+      process.argv[1].endsWith('cli.js') || process.argv[1].endsWith(path.join('cli', 'index.ts'))
+    );
+  }
+}
 
-if (isEntrypoint) {
+if (isCliEntrypoint()) {
   createProgram().parseAsync(process.argv).catch((err) => {
     console.error(pc.red(err instanceof Error ? err.message : String(err)));
     process.exit(1);

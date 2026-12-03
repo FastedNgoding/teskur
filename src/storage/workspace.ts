@@ -68,6 +68,20 @@ export async function workspaceExists(rootDir: string): Promise<boolean> {
   return fileExists(getWorkspaceFilePath(rootDir));
 }
 
+export async function findWorkspaceRoot(startDir: string = process.cwd()): Promise<string> {
+  let current = path.resolve(startDir);
+  while (true) {
+    if (await workspaceExists(current)) {
+      return current;
+    }
+    const parent = path.dirname(current);
+    if (parent === current) {
+      return path.resolve(startDir);
+    }
+    current = parent;
+  }
+}
+
 export async function initWorkspace(
   rootDir: string,
   options?: { name?: string; force?: boolean },
