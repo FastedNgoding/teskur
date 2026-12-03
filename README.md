@@ -15,28 +15,35 @@ Ultra-lightweight, open-source, Git-first collaborative backend API & protocol t
 
 ## Quick Start
 
+Install globally from npm (once published) or link locally from source:
+
 ```bash
+# Global install
+npm install -g teskur
+
+# Or from local source
 npm install
 npm run build
+npm link
 ```
 
-Initialize a workspace and launch the UI or CLI:
+Then run `teskur` from any project directory:
 
 ```bash
 # Initialize .teskur/ in your project
-npx teskur init
+teskur init
 
 # Launch the local Web UI workbench
-npx teskur ui
+teskur ui
 
 # Or share online with teammates via instant HTTPS tunnel
-npx teskur ui --share
+teskur ui --share
 
 # Run all requests against staging
-npx teskur run --all --env staging
+teskur run --all --env staging
 
 # Start local mock server from saved examples
-npx teskur mock --port 4010
+teskur mock --port 4010
 ```
 
 ## CLI Reference
